@@ -43,10 +43,14 @@ it('translates every filament string into hungarian', function () {
         }
 
         $directoryName = basename($package);
-        $namespace = $directoryName === 'filament' ? 'filament-panels' : "filament-{$directoryName}";
+        $namespace = match ($directoryName) {
+            'filament' => 'filament-panels',
+            'support' => 'filament',
+            default => "filament-{$directoryName}",
+        };
 
-        foreach (File::files($englishDirectory) as $file) {
-            $group = $file->getFilenameWithoutExtension();
+        foreach (File::allFiles($englishDirectory) as $file) {
+            $group = str_replace('\\', '/', substr($file->getRelativePathname(), 0, -strlen('.php')));
             $english = flattenTranslationKeys(require $file->getPathname());
             $hungarian = flattenTranslationKeys($loader->load('hu', $group, $namespace));
 
